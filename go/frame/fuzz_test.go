@@ -86,7 +86,7 @@ func TestRoundTripStreamRandom(t *testing.T) {
 	rng := rand.New(rand.NewSource(0x6d667331))
 	var buf bytes.Buffer
 	var want []Frame
-	for i := 0; i < 2000; i++ {
+	for range 2000 {
 		fr := Frame{
 			Flags: uint8(rng.Intn(256)), Method: uint16(rng.Intn(1 << 16)), RequestID: rng.Uint64(),
 			Meta: randBytes(rng, rng.Intn(int(fuzzLimits.MaxMetaBytes)+1)), Payload: randBytes(rng, rng.Intn(int(fuzzLimits.MaxPayloadBytes)+1)),
@@ -146,7 +146,7 @@ func TestTruncatedPrefixes(t *testing.T) {
 	var buf bytes.Buffer
 	Write(&buf, Frame{Flags: FlagResponse, Method: 3, RequestID: 5, Meta: []byte("abc"), Payload: []byte("defgh")}, fuzzLimits)
 	full := buf.Bytes()
-	for n := 0; n < len(full); n++ {
+	for n := range full {
 		_, err := Read(bytes.NewReader(full[:n]), fuzzLimits)
 		switch {
 		case n == 0 && errors.Is(err, io.EOF):
